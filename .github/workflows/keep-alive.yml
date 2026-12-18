@@ -1,0 +1,15 @@
+# Pings the Render server so the free instance doesn't fall asleep between visits.
+# GitHub runs scheduled jobs every ~10–15 min at best, which is enough for Render's 15-min idle timeout.
+# Set a repository variable BACKEND_URL to override the default.
+name: Keep backend awake
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 "${BACKEND_URL:-https://curio-backend-yxm1.onrender.com}/health" || true
+        env:
+          BACKEND_URL: ${{ vars.BACKEND_URL }}
