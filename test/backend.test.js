@@ -6,7 +6,7 @@ const assert = require('node:assert');
 const U = require('../lib/util');
 const { CATALOGUE, TOPICS } = require('../lib/catalogue');
 const { extractRSSImage, pubmedQuery } = require('../lib/fetchers');
-const { diversify, resolveTopics } = require('../lib/feed');
+const { diversify, resolveTopics, orderPool } = require('../lib/feed');
 const { TtlCache } = require('../lib/cache');
 
 test('strip decodes named, decimal and hex entities', () => {
@@ -100,4 +100,15 @@ test('TtlCache expires and caps entries', async () => {
   c.set('d', 4, 5);
   await new Promise(r => setTimeout(r, 15));
   assert.strictEqual(c.get('d'), undefined);
+});
+
+test('orderPool is repeatable per seed and keeps every item', () => {
+  const now = new Date().toISOString();
+  const items = Array.from({ length: 30 }, (_, i) => ({ sourceId: 's' + (i % 10), topic: 't', pubDate: now, url: 'u' + i }));
+  const pool = { items, version: 'v1' };
+  const a = orderPool(pool, 42).map(i => i.url);
+  assert.deepStrictEqual(orderPool(pool, 42).map(i => i.url), a);
+  assert.notDeepStrictEqual(orderPool(pool, 7).map(i => i.url), a);
+  assert.strictEqual(new Set(a).size, 30);
+  assert.strictEqual(orderPool(pool, 0), items);
 });

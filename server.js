@@ -32,6 +32,7 @@ const LANGS = ['all', 'en', 'fr', 'ar'];
 // ─── /api/feed ─────────────────────────────────────────────────────────────────
 // ?category=<topic>|all  ?topics=a,b (with category=all)  ?lang=all|en|fr|ar
 // ?offset=0  ?limit=20 (max 60). Responses include nextOffset for paging.
+// ?seed=<int> gives a different, repeatable order of the same pool (pull-to-refresh).
 app.get('/api/feed', async (req, res) => {
   try {
     const lang = LANGS.includes(req.query.lang) ? req.query.lang : 'all';
@@ -40,9 +41,12 @@ app.get('/api/feed', async (req, res) => {
     const limit  = Math.min(Math.max(parseInt(req.query.limit, 10) || 20, 1), 60);
     const offset = Math.max(parseInt(req.query.offset, 10) || 0, 0);
 
-    const pool  = await Feed.getPool({ topics, lang });
-    const items = pool.items.slice(offset, offset + limit);
-    const nextOffset = offset + items.length < pool.items.length ? offset + items.length : null;
+    const seed   = Math.abs(parseInt(req.query.seed, 10) || 0) % 2147483647;
+
+    const pool    = await Feed.getPool({ topics, lang });
+    const ordered = Feed.orderPool(pool, seed);
+    const items   = ordered.slice(offset, offset + limit);
+    const nextOffset = offset + items.length < ordered.length ? offset + items.length : null;
 
     res.set('Cache-Control', 'public, max-age=60');
     res.json({

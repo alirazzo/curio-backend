@@ -48,6 +48,7 @@ npm run check-feeds -- --write   # writes feed-status.json; commit it
 | `topics` | comma-separated topic ids (with `category=all`) | all topics |
 | `lang` | `all`, `en`, `fr`, `ar` | `all` |
 | `offset`, `limit` | paging; `limit` ≤ 60 | `0`, `20` |
+| `seed` | any integer: a different but repeatable order (use a new one on refresh, the same one while paging) | none |
 
 Returns `{ items, count, total, offset, nextOffset, version, category, lang }`. `nextOffset` is `null`
 on the last page. When `version` changes, the pool was rebuilt.
