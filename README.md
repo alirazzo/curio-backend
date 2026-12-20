@@ -38,6 +38,10 @@ failing feeds. To check every feed and permanently skip dead ones:
 npm run check-feeds -- --write   # writes feed-status.json; commit it
 ```
 
+Or on GitHub (works from a phone): **Actions → Check feeds → Run workflow**. It also runs every
+Monday and commits `feed-status.json` when the results change; Render then redeploys with dead
+feeds skipped.
+
 ## API
 
 `GET /api/feed`
